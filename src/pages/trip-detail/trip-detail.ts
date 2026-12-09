@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnInit, Signal, signal, WritableSignal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { DatePipe } from '@angular/common';
 import { Trip, TripService } from '../../services/trip-service';
 import { GpsLocation, WeatherServiceTs } from '../../services/weather-service.ts';
 
@@ -7,7 +8,7 @@ import { GpsLocation, WeatherServiceTs } from '../../services/weather-service.ts
     selector: 'page-trip-detail',
     templateUrl: './trip-detail.html',
     styleUrl: './trip-detail.css',
-    imports: [],
+    imports: [RouterLink, DatePipe],
 })
 export class TripDetailPage implements OnInit {
     tripService = inject(TripService);
@@ -20,8 +21,14 @@ export class TripDetailPage implements OnInit {
     ngOnInit() {
         this.activatedRoute.params.subscribe((params) => {
             this.tripId = Number(params['id'] ?? -1);
-            this.trip.set(this.tripService.getTrip(this.tripId));
-            this.weatherService.getGpsCoordinates(this.trip.name)
+            const trip = this.tripService.getTrip(this.tripId);
+            this.trip.set(trip);
+
+            // Если поездки с таким id нет — дальше ничего не делаем
+            if (!trip) {
+                return;
+            }
+            this.weatherService.getGpsCoordinates(trip.name)
                 .subscribe((nextLocation) => {
                     this.gps.set(nextLocation.results[0]);
                 })

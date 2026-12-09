@@ -1,6 +1,14 @@
-<h1>Trip Detail</h1>
-<p>Trip ID: {{ tripId }}</p>
+<a routerLink="/">&larr; Back to overview</a>
 
-@if(gps()) {
-    <p>GPS: {{ gps()?.longitude}}, {{ gps()?.latitude }}</p>
+@if (trip(); as currentTrip) {
+    <h1>{{ currentTrip.name }}</h1>
+    <p><strong>Description:</strong> {{ currentTrip.description }}</p>
+    <p><strong>Date:</strong> {{ currentTrip.date | date }}</p>
+
+    @if (gps(); as location) {
+        <p><strong>GPS:</strong> {{ location.latitude }}, {{ location.longitude }}</p>
+    }
+} @else {
+    <h1>Trip not found</h1>
+    <p>There is no trip with ID {{ tripId }}.</p>
 }
