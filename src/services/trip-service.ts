@@ -38,6 +38,11 @@ export class TripService {
     return this.getTrips().find(trip => trip.id === id);
   }
 
-  addTrip(trip: Trip) { }
+  addTrip(trip: Omit<Trip, 'id'>) {
+    // Даём поездке уникальный номер: текущее время в миллисекундах
+    const newTrip: Trip = { ...trip, id: Date.now() };
+    // Новый список = старые поездки + новая; сохраняем его
+    this.saveTrips([...this.trips(), newTrip]);
+  }
   removeTrip(id: Trip['id']) { }
 }
