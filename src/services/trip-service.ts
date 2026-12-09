@@ -44,5 +44,8 @@ export class TripService {
     // Новый список = старые поездки + новая; сохраняем его
     this.saveTrips([...this.trips(), newTrip]);
   }
-  removeTrip(id: Trip['id']) { }
+  removeTrip(id: Trip['id']) {
+    // Новый список = все поездки, КРОМЕ той, у которой такой id
+    this.saveTrips(this.trips().filter(trip => trip.id !== id));
+  }
 }
