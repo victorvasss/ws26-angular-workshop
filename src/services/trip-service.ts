@@ -11,26 +11,24 @@ export interface Trip {
   providedIn: 'root',
 })
 export class TripService {
-  private trips = signal<Trip[]>([
-    {
-      id: 1,
-      name: 'Ljubljana',
-      description: 'Lake Bled',
-      date: '2026-10-01',
-    },
-    {
-      id: 2,
-      name: 'Rome',
-      description: 'Trip to Lignano',
-      date: '2026-11-20',
-    },
-    {
-      id: 3,
-      name: 'Berlin',
-      description: 'Trip to Munich',
-      date: '2026-12-22',
+  private trips = signal<Trip[]>(this.loadTrips());
+
+  // Читаем поездки из LocalStorage при запуске приложения
+  private loadTrips(): Trip[] {
+    const saved = localStorage.getItem('trips');
+    if (saved === null) {
+      // Там ещё ничего нет — начинаем с пустого массива
+      localStorage.setItem('trips', '[]');
+      return [];
     }
-  ]);
+    return JSON.parse(saved);
+  }
+
+  // Сохраняем новый массив: и в сигнал (для экрана), и в LocalStorage (чтобы не пропал)
+  private saveTrips(trips: Trip[]) {
+    this.trips.set(trips);
+    localStorage.setItem('trips', JSON.stringify(trips));
+  }
 
   getTrips(): Trip[] {
     return this.trips();
